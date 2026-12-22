@@ -121,7 +121,7 @@ function save_(q) {
   } else {
     ev = CalendarApp.getDefaultCalendar().createEvent(q.title, a, b);
     ev.setTag('workout-tracker', '1');
-    ev.removeAllReminders(); ev.addPopupReminder(60); ev.addPopupReminder(10);
+    ev.removeAllReminders(); ev.addPopupReminder(30); ev.addPopupReminder(5);
   }
   return shape_(ev);
 }
@@ -138,6 +138,7 @@ function sunday_(start) {
 <li>Google asks for permission. Because this is your own code, it may say the app isn’t verified. Choose <b>Advanced</b>, then <b>Go to</b> the project, then <b>Allow</b>.</li>
 <li>Copy the <b>Web app URL</b>. It ends in <b>/exec</b>. Text it to him.</li>
 </ol>
+<p><b>Pasted an earlier version of the code?</b> Replace it with the code above and save. Then choose <b>Deploy</b>, <b>Manage deployments</b>, the pencil, and set Version to <b>New version</b>. The link stays the same.</p>
 <p class="note"><b>Keep that link private.</b> It works like a password: anyone who has it can see and change his workouts and see his calendar.</p>
 
 <h2>Part 2: put it on his iPhone</h2>

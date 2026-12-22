@@ -52,11 +52,14 @@ nav{position:sticky;top:0;z-index:5;background:var(--hero)}nav div{display:flex;
 
 <div id="v-plan" hidden>
 <style>
-.day{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day.past{opacity:.55}.day>div:last-child{display:grid;gap:6px;align-content:start}.ev{display:grid;grid-template-columns:78px 1fr;gap:8px;font-size:15px;overflow-wrap:anywhere}.ev span:first-child{color:var(--mut)}button.mine{display:grid;grid-template-columns:auto 1fr auto;gap:10px;text-align:left;background:var(--act);color:var(--on);width:100%;justify-content:stretch}button.mine small{font-size:14px;text-decoration:underline}.slots{display:flex;flex-wrap:wrap;gap:8px}.slots button{flex:1 1 104px;flex-direction:column;padding:6px;line-height:1.2;border-color:var(--line);color:var(--ink)}.slots small{font-size:13px;font-weight:400}.slots .sug{border-color:var(--act);color:var(--act)}.done{color:var(--act);font-weight:700;font-size:14px}#v-plan summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}#ask{background:var(--fld);border-radius:12px;padding:18px;margin-top:14px}#ask button{width:100%;margin-top:10px}
+#ask{background:var(--fld);border-radius:12px;padding:18px;margin-top:14px}#ask button{width:100%;margin-top:10px}#v-plan section{padding-top:20px}
+#cal{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));gap:0 4px;margin-top:14px}#cal .hd{text-align:center;font:700 17px/1.1 "Baloo 2",sans-serif;padding-bottom:6px}#cal .hd small{display:block;font:400 14px/1.2 Nunito,system-ui,sans-serif;color:var(--mut)}#cal .now{color:var(--act)}
+.col{position:relative;background:var(--fld);border-radius:8px}.hrs{position:relative;font-size:13px;color:var(--mut)}.hrs span{position:absolute;right:4px;transform:translateY(-50%)}
+.col button{position:absolute;left:0;right:0;min-height:0;padding:0;border:0;border-radius:0}.col .open{background:light-dark(#a5d977,#4f7d3a);border-top:1px solid light-dark(#8fca5c,#5f9147)}.col .open.a{border-top:0;border-radius:8px 8px 0 0}.col .open.z{border-bottom-left-radius:8px;border-bottom-right-radius:8px}.col .open:hover{background:light-dark(#8fca5c,#639a4b)}
+.col .mine{background:var(--act);color:var(--on);border-radius:8px;z-index:2;font-size:13px;box-shadow:0 0 0 2px var(--bg)}.col .wait{opacity:.6}.key{display:flex;gap:16px;font-size:14px;margin-top:10px;flex-wrap:wrap}.key i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px}#cdet summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}
 </style>
-<div class="wrap"><section><h2 id="ptitle">Plan the week</h2><div id="ask"><h3>Connect your Google Calendar</h3><p>See your week here, pick two days, and your workouts go straight on your calendar.</p><button class="go" data-connect>Connect calendar</button></div>
-<div id="week"><p id="psub"></p><div class="row" style="margin:12px 0"><button data-wk="0">This week</button><button data-wk="7">Next week</button></div><div id="days"></div><button id="another" style="width:100%;margin-top:10px">Add another workout</button><p class="mut" id="pstat" role="status"></p></div></section>
-<section><details><summary>Work times and workout length</summary><form id="setf" class="row"><label class="grow">Leaves for work<input type="time" id="leave" required></label><label class="grow">Home from work<input type="time" id="home" required></label><label class="grow">Minutes to get ready<input type="number" id="ready" min="0" max="120" inputmode="numeric" required></label><label class="grow">Workout minutes<input type="number" id="dur" min="10" max="180" inputmode="numeric" required></label><button class="go wide">Save times</button></form></details>
+<div class="wrap"><section><h2 id="ptitle">Plan the week</h2><div id="ask"><h3>Connect your Google Calendar</h3><p>See your open time and add workouts with one tap.</p><button class="go" data-connect>Connect calendar</button></div>
+<div id="week"><p id="psub"></p><div class="row" style="margin-top:12px"><button data-wk="0">This week</button><button data-wk="7">Next week</button></div><div id="cal"></div><div class="key"><span><i style="background:light-dark(#a5d977,#4f7d3a)"></i>Open</span><span><i style="background:var(--fld)"></i>Busy</span><span><i style="background:var(--act)"></i>Workout</span></div><p class="mut" id="pstat" role="status"></p></div>
 <details id="cdet"><summary>Calendar connection</summary><p id="cinfo"></p><div class="row"><button id="sunday">Add a Sunday 8 pm planning reminder</button><button data-connect>Change the link</button></div></details></section></div></div>
 
 <div id="v-strength" hidden>
@@ -77,7 +80,7 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 </style>
 <dialog id="rate" aria-labelledby="rh"><h2 id="rh">How hard was that?</h2><p class="mut">RPE is effort from 1 (very easy) to 10 (nothing left). Both answers are optional.</p><div id="rpes"></div><label>Comment<textarea id="note" rows="3" maxlength="1000"></textarea></label><div class="row" style="margin-top:14px"><button id="rskip">Skip</button><button class="go grow" id="rsave">Save rating</button></div><button id="rundo" style="border:0;width:100%;margin-top:6px">Tapped by accident? Undo</button></dialog>
 <dialog id="conn" aria-labelledby="ch"><h2 id="ch">Connect your Google Calendar</h2><p>Paste your private tracker link. This also backs up your workouts to your own Google account.</p><form id="connf"><label>Tracker link<input id="clink" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec" required></label><p id="cerr" role="alert" class="mut"></p><div class="row"><button type="button" id="clater">Not now</button><button class="go grow" id="cgo">Connect</button></div></form><p class="mut">Don’t have a link yet? <a href="setup.html" style="color:var(--act)">See the setup steps</a></p></dialog>
-<dialog id="edit" aria-labelledby="eh"><h2 id="eh">Edit workout</h2><form id="editf" style="display:grid;gap:12px;margin-top:12px"><label>Day<input type="date" id="ed" required></label><label>Start time<input type="time" id="et" required></label><label>Workout<select id="ek"><option>Strength</option><option>Cardio</option></select></label><p id="eerr" role="alert" class="mut" style="margin:0"></p><div class="row"><button type="button" id="erem">Remove</button><button type="button" id="ecan">Cancel</button><button class="go grow" id="esave">Save changes</button></div></form></dialog>
+<dialog id="edit" aria-labelledby="eh"><h2 id="eh">Move workout</h2><form id="editf" style="display:grid;gap:12px;margin-top:12px"><label>Day<input type="date" id="ed" required></label><label>Start time<input type="time" id="et" required></label><p id="eerr" role="alert" class="mut" style="margin:0"></p><div class="row"><button type="button" id="erem">Remove</button><button type="button" id="ecan">Cancel</button><button class="go grow" id="esave">Save changes</button></div></form></dialog>
 <dialog id="party" aria-labelledby="pt"><canvas id="conf"></canvas><h2 id="pt">Workout complete</h2><div id="roll" class="num"></div><svg viewBox="-32 -46 62 48" role="img" aria-label="A happy baby sheep"><g><use href="#lamb"/></g></svg><div id="news"></div><button id="pok">Done</button></dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -173,47 +176,42 @@ function drawStats(){
 }
 
 /* ---- plan: a simple view of his Google Calendar ---- */
-const now0=new Date();let wk=now0.getDay()===0&&now0.getHours()>=15?7:0,evs=ls.get('evs',{}),more=false,adding='',lost='',editing=null;const GOAL=2;
-const cfg=()=>({leave:'08:40',home:'18:00',ready:10,dur:45,...S.settings.main}),curM=()=>add(mon(today()),wk),at=(d,m)=>{const x=pd(d);x.setHours(0,m,0,0);return x.getTime()},dOf=ms=>ymd(new Date(ms)),mOf=ms=>{const x=new Date(ms);return x.getHours()*60+x.getMinutes()};
+const now0=new Date();let wk=now0.getDay()===0&&now0.getHours()>=15?7:0,evs=ls.get('evs',{}),adding=null,lost='',editing=null;const GOAL=2;
+const DUR=45,DAY0=360,DAY1=1320,PX=32/60,curM=()=>add(mon(today()),wk),at=(d,m)=>{const x=pd(d);x.setHours(0,m,0,0);return x.getTime()},dOf=ms=>ymd(new Date(ms)),mOf=ms=>{const x=new Date(ms);return x.getHours()*60+x.getMinutes()};
 const onDay=d=>(evs[curM()]||[]).filter(e=>e.a?e.a<=d&&d<e.b:e.s<at(add(d,1),0)&&e.e>at(d,0));
 async function load(){const m=curM();if(!link)return;lost='Checking your calendar…';drawPlan();
   try{const j=await api({op:'events',from:at(m,0),to:at(add(m,7),0)});evs={[m]:j.events,...Object.fromEntries(Object.entries(evs).filter(([k])=>k!==m&&k>=add(mon(today()),-7)))};ls.set('evs',evs);lost=''}
   catch(e){lost=e.google?'Google said: '+e.message:'Can’t reach your calendar right now. This may be out of date.'}drawPlan()}
-// first opening of the needed length between lo and hi, stepping around events
-function free(d,lo,hi){const c=cfg(),D=n(c.dur),busyT=onDay(d).filter(e=>!e.a).map(e=>[(e.s-at(d,0))/6e4,(e.e-at(d,0))/6e4]).sort((a,b)=>a[0]-b[0]);let t=lo;if(d===today())t=Math.max(t,mOf(Date.now())+10);
-  for(const[a,b]of busyT)if(a<t+D&&b>t)t=b+n(c.ready);t=Math.ceil(t/5)*5;return t+D<=hi?t:null}
-function slots(d){if(d<today())return[];const c=cfg(),r=n(c.ready),out=mins(c.leave)-r;return([0,6].includes(pd(d).getDay())?[['Morning',540,750],['Afternoon',750,1020],['Evening',1020,1290]]:[['Before work',Math.max(0,out-n(c.dur)),out],['After work',mins(c.home)+r,1320]]).map(([k,a,b])=>({k,t:free(d,a,b)})).filter(x=>x.t!==null)}
-function suggest(ds,picked){const need=GOAL-picked.length,c=ds.map((d,i)=>{const s=slots(d),x=s.find(q=>q.k==='After work')||s[0];return x&&!picked.includes(d)?{d,i,k:x.k,cost:onDay(d).filter(e=>!e.a&&mOf(e.e)>1020).length*2+([0,6].includes(pd(d).getDay())?1:0)}:null}).filter(Boolean);
-  if(need<1)return{};const pi=picked.map(d=>ds.indexOf(d));let bs=-1e9,b=[];const sc=a=>{const I=[...pi,...a.map(x=>x.i)].sort((p,q)=>p-q);let v=-a.reduce((q,x)=>q+x.cost,0);I.forEach((x,j)=>{if(j)v+=Math.min(3,x-I[j-1])*3});return v};
-  (need===1||c.length<2?c.map(x=>[x]):c.flatMap((x,i)=>c.slice(i+1).map(y=>[x,y]))).forEach(a=>{const v=sc(a);if(v>bs){bs=v;b=a}});return Object.fromEntries(b.map(x=>[x.d,x.k]))}
+// open time from 6 am to 10 pm: everything not covered by a timed event
+function open(d){const ev=onDay(d).filter(e=>!e.a).map(e=>[(e.s-at(d,0))/6e4,(e.e-at(d,0))/6e4]).sort((a,b)=>a[0]-b[0]);let t=DAY0;const o=[];
+  if(d===today())t=Math.max(t,Math.ceil((mOf(Date.now())+5)/15)*15);for(const[a,b]of[...ev,[DAY1,DAY1]]){if(a-t>=DUR)o.push([t,Math.min(a,DAY1)]);t=Math.max(t,b)}return d<today()?[]:o}
+// each opening is cut on the hour so a tap picks a rough time
+function cells([a,b]){const c=[a];for(let h=Math.floor(a/60)*60+60;h+30<=b;h+=60)if(h-c[c.length-1]>=30)c.push(h);return c.map((x,i)=>({x,to:c[i+1]??b,t:Math.min(x,b-DUR),a:!i,z:i===c.length-1}))}
 function drawPlan(){
-  $('ask').hidden=!!link;$('week').hidden=$('cdet').hidden=!link;const c=cfg();if(!$('setf').contains(document.activeElement))for(const k of['leave','home','ready','dur'])$(k).value=c[k];
-  $('cinfo').textContent='Connected to '+ls.get('cname','Google Calendar')+'.';if(!link)return;
-  const m=curM(),ds=Array.from({length:7},(_,i)=>add(m,i)),known=!!evs[m],mine=(evs[m]||[]).filter(e=>e.w),picked=[...new Set(mine.map(e=>dOf(e.s)))],sg=known?suggest(ds,picked):{},open=known&&(picked.length<GOAL||more);
+  $('ask').hidden=!!link;$('week').hidden=$('cdet').hidden=!link;$('cinfo').textContent='Connected to '+ls.get('cname','Google Calendar')+'.';if(!link)return;
+  const m=curM(),ds=Array.from({length:7},(_,i)=>add(m,i)),known=!!evs[m],mine=(evs[m]||[]).filter(e=>e.w),H=(DAY1-DAY0)*PX,y=t=>(t-DAY0)*PX;
   document.querySelectorAll('[data-wk]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.wk===wk));
   $('ptitle').textContent=nice(m,{month:'short',day:'numeric'})+' to '+nice(ds[6],{month:'short',day:'numeric'});
-  $('psub').textContent=!known?'':picked.length>=GOAL?`${picked.length} workout days are on your calendar. Tap one to move it.`:!Object.keys(sg).length?'No open times left this week. Try next week.':picked.length?'One day set. Pick one more.':'Pick two days and a rough time for each. Outlined in orange are good fits.';
-  $('pstat').textContent=lost;$('another').hidden=!known||picked.length<GOAL||more;
-  $('days').innerHTML=ds.map(d=>{const did=all().filter(w=>w.date===d).length,E=onDay(d);
-    const rows=E.map(e=>e.w?`<button class="mine" data-ev="${esc(e.id)}"><span>${clk(hm(mOf(e.s)))}</span><span>${esc(e.t)}</span><small>Edit</small></button>`:`<div class="ev"><span>${e.a?'All day':dOf(e.s)<d?'Until '+clk(hm(mOf(e.e))):clk(hm(mOf(e.s)))}</span><span>${esc(e.t||'Busy')}</span></div>`).join('');
-    const ch=open&&!E.some(e=>e.w)?slots(d).map(x=>`<button data-d="${d}" data-t="${x.t}" class="${sg[d]===x.k?'sug':''}" ${adding?'disabled':''}>${adding===d+x.t?'Adding…':x.k}<small>about ${clk(hm(x.t))}</small></button>`).join(''):'';
-    return`<div class="day ${d<today()?'past':''}"><div><h3>${nice(d,{weekday:'short'})}</h3><span class="mut">${nice(d,{month:'short',day:'numeric'})}</span>${did?'<div class="done">Done</div>':''}</div><div>${rows||(known&&!ch?'<span class="mut">Nothing planned</span>':'')}${ch?`<div class="slots">${ch}</div>`:''}</div></div>`}).join('');
+  $('psub').textContent=!known?'':!mine.length?'Tap two open blocks to set your workouts.':mine.map(e=>nice(dOf(e.s),{weekday:'long'})+' at '+clk(hm(mOf(e.s)))).join(' and ')+(mine.length<GOAL?'. Tap one more.':mine.length===1?' is set.':' are set.');
+  $('pstat').textContent=lost;
+  const block=(d,s,e,id,txt)=>{const top=Math.max(0,Math.min(y(s),H-28));return`<button class="mine ${id?'':'wait'}" ${id?`data-ev="${esc(id)}"`:'disabled'} style="top:${top}px;height:${Math.max(28,(e-s)*PX)}px" aria-label="Workout ${nice(d,{weekday:'long'})} at ${clk(hm(s))}. Tap to move.">${txt}</button>`},short=t=>clk(hm(t)).replace(/ .m/,'');
+  $('cal').innerHTML='<div></div>'+ds.map(d=>{const did=all().some(w=>w.date===d);return`<div class="hd ${d===today()?'now':''}">${nice(d,{weekday:'short'})}<small>${pd(d).getDate()}</small>${did?'<svg viewBox="-32 -46 62 48" width="26" height="20" role="img" aria-label="Workout done"><use href="#lamb"/></svg>':''}</div>`}).join('')
+   +`<div class="hrs" style="height:${H}px">${[8,10,12,14,16,18,20].map(h=>`<span style="top:${y(h*60)}px">${h%12||12}${h<12?'a':'p'}</span>`).join('')}</div>`
+   +ds.map(d=>`<div class="col" style="height:${H}px">${known?open(d).flatMap(cells).map(c=>`<button class="open ${c.a?'a':''} ${c.z?'z':''}" data-d="${d}" data-t="${c.t}" style="top:${y(c.x)}px;height:${(c.to-c.x)*PX}px" aria-label="Add workout ${nice(d,{weekday:'long'})} at ${clk(hm(c.t))}"></button>`).join(''):''}${mine.filter(e=>dOf(e.s)===d).map(e=>block(d,mOf(e.s),mOf(e.s)+(e.e-e.s)/6e4,e.id,short(mOf(e.s)))).join('')}${adding?.d===d?block(d,adding.t,adding.t+DUR,'',short(adding.t)):''}</div>`).join('');
 }
 const explain=e=>e.google?'Google said: '+e.message:'That didn’t go through. Check the connection and try again.';
 const setEv=(m,f)=>{evs={...evs,[m]:f(evs[m]||[]).sort((a,b)=>a.s-b.s)};ls.set('evs',evs)};
 $('v-plan').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
   if('connect'in q)ask();
-  else if(q.wk){wk=+q.wk;more=false;load()}
-  else if(b.id==='another'){more=true;drawPlan()}
-  else if(q.d&&!adding){const m=curM(),s=at(q.d,+q.t);adding=q.d+q.t;drawPlan();try{const j=await api({op:'save',title:'Strength workout',start:s,end:s+n(cfg().dur)*6e4});setEv(m,a=>[...a,j.event]);more=false;toast('Added to your calendar with reminders')}catch(x){toast(explain(x));load()}adding='';drawPlan()}
-  else if(q.ev){editing=(evs[curM()]||[]).find(x=>x.id===q.ev);if(!editing)return;$('ed').value=dOf(editing.s);$('et').value=hm(mOf(editing.s));$('ek').value=/cardio/i.test(editing.t)?'Cardio':'Strength';$('eerr').textContent='';$('edit').showModal()}
+  else if(q.wk){wk=+q.wk;load()}
+  else if(q.d&&!adding){const m=curM(),t=+q.t,s=at(q.d,t);adding={d:q.d,t};drawPlan();try{const j=await api({op:'save',title:'Workout',start:s,end:s+DUR*6e4});setEv(m,a=>[...a,j.event]);toast(nice(q.d,{weekday:'long'})+' at '+clk(hm(t))+' is on your calendar',async()=>{try{await api({op:'remove',id:j.event.id});setEv(m,a=>a.filter(x=>x.id!==j.event.id));drawPlan()}catch(x){toast(explain(x))}})}catch(x){toast(explain(x));load()}adding=null;drawPlan()}
+  else if(q.ev){editing=(evs[curM()]||[]).find(x=>x.id===q.ev);if(!editing)return;$('ed').value=dOf(editing.s);$('et').value=hm(mOf(editing.s));$('eerr').textContent='';$('edit').showModal()}
   else if(b.id==='sunday'){b.disabled=true;try{await api({op:'sunday',start:at(add(mon(today()),6),1200)});toast('Sunday reminder is on your calendar')}catch(x){toast(explain(x))}b.disabled=false}
 });
 const lockE=x=>['esave','erem'].forEach(i=>$(i).disabled=x);
 $('ecan').onclick=()=>$('edit').close();
-$('editf').onsubmit=async e=>{e.preventDefault();const s=at($('ed').value,mins($('et').value)),m=curM(),old=editing;lockE(true);$('eerr').textContent='Moving it on your calendar…';try{await api({op:'save',id:old.id,title:$('ek').value+' workout',start:s,end:s+Math.max(6e5,old.e-old.s)});$('edit').close();toast('Calendar updated');const nm=mon(dOf(s));if(nm!==m){setEv(m,a=>a.filter(x=>x.id!==old.id));toast('Moved to '+nice(dOf(s)))}load()}catch(x){$('eerr').textContent=explain(x)}lockE(false)};
+$('editf').onsubmit=async e=>{e.preventDefault();const s=at($('ed').value,mins($('et').value)),m=curM(),old=editing;lockE(true);$('eerr').textContent='Moving it on your calendar…';try{await api({op:'save',id:old.id,title:old.t,start:s,end:s+Math.max(6e5,old.e-old.s)});$('edit').close();toast('Calendar updated');const nm=mon(dOf(s));if(nm!==m){setEv(m,a=>a.filter(x=>x.id!==old.id));toast('Moved to '+nice(dOf(s)))}load()}catch(x){$('eerr').textContent=explain(x)}lockE(false)};
 $('erem').onclick=async()=>{const m=curM(),id=editing.id;lockE(true);$('eerr').textContent='Removing it from your calendar…';try{await api({op:'remove',id});setEv(m,a=>a.filter(x=>x.id!==id));$('edit').close();toast('Removed from your calendar');drawPlan()}catch(x){$('eerr').textContent=explain(x)}lockE(false)};
-$('setf').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();put('settings','main',{leave:$('leave').value,home:$('home').value,ready:+$('ready').value,dur:+$('dur').value});toast('Times saved')};
 /* connect */
 function ask(){$('cerr').textContent='';$('clink').value='';$('conn').showModal()}
 $('clater').onclick=()=>$('conn').close();
