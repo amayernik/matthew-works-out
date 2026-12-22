@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Workout tracker setup</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf4,#24130a);--ink:light-dark(#3b1703,#fff0e2);--fld:light-dark(#ffeedd,#3b2213);--act:light-dark(#b84300,#ff9d47);--on:light-dark(#fff,#3b1703)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}header{background:light-dark(#ff8c1a,#a34100);color:light-dark(#3b1703,#fff);padding:26px 0}.w{max-width:720px;margin:auto;padding:0 18px}h1,h2{font-family:"Baloo 2",sans-serif;line-height:1.1;margin:0}h1{font-size:38px}h2{font-size:28px;margin-top:38px}li{margin:10px 0}ol{padding-left:26px}a{color:var(--act)}
+button{font:700 16px Nunito,sans-serif;min-height:48px;padding:8px 20px;border:0;border-radius:8px;background:var(--act);color:var(--on);cursor:pointer}input{font:16px Nunito,sans-serif;width:100%;min-height:48px;padding:8px 10px;border:0;border-radius:8px;background:var(--fld);color:var(--ink)}pre{background:var(--fld);border-radius:8px;padding:12px;overflow:auto;max-height:220px;font-size:13px}.note{background:var(--fld);border-radius:8px;padding:12px 16px}output{display:block;overflow-wrap:anywhere;background:var(--fld);border-radius:8px;padding:12px;margin:10px 0;font-size:14px}
+</style></head><body>
+<header><div class="w"><h1>Set up the workout tracker</h1><p style="margin:8px 0 0">You do this once. Part 1 needs a computer. Parts 2 and 3 are on his iPhone.</p></div></header>
+<div class="w">
+<h2>Part 1: connect his Google account</h2>
+<p>This makes a private Google Sheet that stores his workouts, and lets the tracker read and add to his calendar.</p>
+<ol>
+<li>On a computer, sign in to <b>his</b> Google account. A personal Gmail account is best, since work accounts can block this.</li>
+<li>Open <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> and name the sheet “Workout tracker”.</li>
+<li>In the sheet’s menu, choose <b>Extensions</b>, then <b>Apps Script</b>.</li>
+<li>Delete everything in the code box. Copy the code below, paste it in, and press the save icon.<p><button id="copy">Copy the code</button></p><pre id="code">// Workout tracker: stores data in this sheet and talks to your Google Calendar.
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.steps !== undefined) {
+    var m = String(p.steps).replace(/,/g, '').match(/\d+(\.\d+)?/);
+    if (!m) return text_('No step count found.');
+    var tz = CalendarApp.getDefaultCalendar().getTimeZone();
+    var day = /^\d{4}-\d\d-\d\d$/.test(p.date || '') ? p.date : Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+    var n = Math.round(Number(m[0]));
+    locked_(function () {
+      var all = read_(), old = all['steps/' + day], c = {};
+      if (old && old.v && JSON.parse(old.v).n >= n) return;
+      c['steps/' + day] = { n: n };
+      write_(c, all);
+    });
+    return text_('Saved ' + n + ' steps for ' + day);
+  }
+  return text_('The workout tracker is running.');
+}
+
+function doPost(e) {
+  try {
+    var q = JSON.parse(e.postData.contents), r = {};
+    if (q.op === 'ping') r.name = CalendarApp.getDefaultCalendar().getName();
+    else if (q.op === 'sync') r.data = sync_(q.changes || {});
+    else if (q.op === 'events') r.events = events_(q.from, q.to);
+    else if (q.op === 'save') r.event = save_(q);
+    else if (q.op === 'remove') { var x = mine_(q.id); if (x) x.deleteEvent(); }
+    else if (q.op === 'sunday') sunday_(q.start);
+    else throw new Error('Unknown request');
+    r.ok = true;
+    return json_(r);
+  } catch (err) {
+    return json_({ ok: false, error: String((err && err.message) || err) });
+  }
+}
+
+function text_(t) { return ContentService.createTextOutput(t); }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function locked_(f) { var l = LockService.getScriptLock(); l.waitLock(20000); try { return f(); } finally { l.releaseLock(); } }
+
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName('Data');
+  if (!s) {
+    s = ss.insertSheet('Data');
+    s.getRange('A:C').setNumberFormat('@');
+    s.getRange(1, 1, 1, 3).setValues([['key', 'value', 'updated']]);
+  }
+  return s;
+}
+function read_() {
+  var v = sheet_().getDataRange().getValues(), o = {};
+  for (var i = 1; i < v.length; i++) if (v[i][0]) o[v[i][0]] = { row: i + 1, v: String(v[i][1]) };
+  return o;
+}
+function write_(changes, all) {
+  var s = sheet_(), now = new Date().toISOString(), add = [];
+  Object.keys(changes).forEach(function (k) {
+    var v = changes[k] === null ? '' : JSON.stringify(changes[k]);
+    if (all[k]) { s.getRange(all[k].row, 2, 1, 2).setValues([[v, now]]); all[k].v = v; }
+    else if (v) { add.push([k, v, now]); all[k] = { v: v }; }
+  });
+  if (add.length) s.getRange(s.getLastRow() + 1, 1, add.length, 3).setNumberFormat('@').setValues(add);
+  SpreadsheetApp.flush();
+}
+function sync_(changes) {
+  return locked_(function () {
+    var all = read_(), o = {};
+    if (Object.keys(changes).length) write_(changes, all);
+    Object.keys(all).forEach(function (k) { if (all[k].v) o[k] = JSON.parse(all[k].v); });
+    return o;
+  });
+}
+
+function mine_(id) {
+  var ev = CalendarApp.getDefaultCalendar().getEventById(id);
+  if (ev && ev.getTag('workout-tracker') !== '1') throw new Error('That event was not made by the tracker');
+  return ev;
+}
+function shape_(ev) {
+  var o = { id: ev.getId(), t: ev.getTitle(), s: ev.getStartTime().getTime(), e: ev.getEndTime().getTime(), w: ev.getTag('workout-tracker') === '1' };
+  if (ev.isAllDayEvent()) {
+    var tz = Session.getScriptTimeZone();
+    o.a = Utilities.formatDate(ev.getAllDayStartDate(), tz, 'yyyy-MM-dd');
+    o.b = Utilities.formatDate(ev.getAllDayEndDate(), tz, 'yyyy-MM-dd');
+  }
+  return o;
+}
+function events_(from, to) {
+  var out = [], seen = {};
+  CalendarApp.getAllCalendars().filter(function (c) { return c.isSelected(); }).forEach(function (c) {
+    c.getEvents(new Date(from), new Date(to)).forEach(function (ev) {
+      var o = shape_(ev), k = o.t + o.s + o.e;
+      if (!seen[k]) { seen[k] = 1; out.push(o); }
+    });
+  });
+  return out.sort(function (a, b) { return a.s - b.s; });
+}
+function save_(q) {
+  var a = new Date(q.start), b = new Date(q.end), ev;
+  if (q.id) {
+    ev = mine_(q.id);
+    if (!ev) throw new Error('That event is no longer on the calendar');
+    ev.setTime(a, b); ev.setTitle(q.title);
+  } else {
+    ev = CalendarApp.getDefaultCalendar().createEvent(q.title, a, b);
+    ev.setTag('workout-tracker', '1');
+    ev.removeAllReminders(); ev.addPopupReminder(60); ev.addPopupReminder(10);
+  }
+  return shape_(ev);
+}
+function sunday_(start) {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('sunday')) return;
+  var a = new Date(start), s = CalendarApp.getDefaultCalendar().createEventSeries('Pick this week’s workout days', a, new Date(a.getTime() + 600000), CalendarApp.newRecurrence().addWeeklyRule());
+  s.removeAllReminders(); s.addPopupReminder(0);
+  props.setProperty('sunday', '1');
+}
+</pre></li>
+<li>Press <b>Deploy</b>, then <b>New deployment</b>. Next to “Select type”, press the gear and choose <b>Web app</b>.</li>
+<li>Set “Execute as” to <b>Me</b> and “Who has access” to <b>Anyone</b>. Press <b>Deploy</b>.</li>
+<li>Google asks for permission. Because this is your own code, it may say the app isn’t verified. Choose <b>Advanced</b>, then <b>Go to</b> the project, then <b>Allow</b>.</li>
+<li>Copy the <b>Web app URL</b>. It ends in <b>/exec</b>. Text it to him.</li>
+</ol>
+<p class="note"><b>Keep that link private.</b> It works like a password: anyone who has it can see and change his workouts and see his calendar.</p>
+
+<h2>Part 2: put it on his iPhone</h2>
+<ol>
+<li>In Safari on his iPhone, open <a href="./">the tracker</a>.</li>
+<li>Tap Share, then <b>Add to Home Screen</b>.</li>
+<li>Open it from the new icon. It asks him to connect his calendar: paste the link and tap <b>Connect</b>.</li>
+</ol>
+<p>Always use the Home Screen icon. Safari keeps its own separate copy.</p>
+
+<h2 id="health">Part 3: send steps from Apple Health</h2>
+<p>Apple doesn’t let web apps read Health, so a small shortcut on his iPhone sends the steps instead. Some labels may differ a little by iOS version.</p>
+<ol>
+<li>Paste the link from Part 1 here to make his steps address.<p><input id="u" aria-label="Web app link" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></p><output id="o">The steps address appears here.</output><button id="cu" disabled>Copy the steps address</button></li>
+<li>Open the <b>Shortcuts</b> app, tap <b>+</b>, and name it “Send steps”.</li>
+<li>Add <b>Find Health Samples</b>. Set the type to <b>Steps</b> and add a filter: <b>Start Date is today</b>.</li>
+<li>Add one more filter: <b>Source</b> is his Apple Watch, or his iPhone if he has no watch. Without this, steps from both can be counted twice.</li>
+<li>Add <b>Calculate Statistics</b> and choose <b>Sum</b> of the health samples.</li>
+<li>Add <b>Text</b>. Paste the steps address, then insert the statistics result right after the <b>=</b> sign, with no space.</li>
+<li>Add <b>Get Contents of URL</b> and give it that text.</li>
+<li>Tap play and allow access to Health and to script.google.com. The result should read “Saved … steps”.</li>
+<li>To make it automatic, go to the <b>Automation</b> tab, tap <b>+</b>, and choose <b>App</b>. Pick an app he opens often, such as Messages, with <b>Is Opened</b> and <b>Run Immediately</b>. Then choose “Send steps”.</li>
+</ol>
+<p>Using an app he opens matters: Health data is locked while the phone is locked, so a timed automation can fail overnight.</p>
+<p style="padding-bottom:50px"><a href="./">Open the tracker</a></p>
+</div>
+<script>
+const $=i=>document.getElementById(i),cp=async(t,b)=>{const w=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Select the text and copy it'}setTimeout(()=>b.textContent=w,2500)};
+$('copy').onclick=e=>cp($('code').textContent,e.target);
+$('u').oninput=()=>{const v=$('u').value.trim(),ok=/^https:\/\/script\.google\.com\/[\w./-]+\/exec$/.test(v);$('o').textContent=ok?v+'?steps=':v?'That isn’t the web app link. It should end in /exec.':'The steps address appears here.';$('cu').disabled=!ok};
+$('cu').onclick=e=>cp($('o').textContent,e.target);
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+ "name": "Workout tracker",
+ "short_name": "Workouts",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ff8c1a",
+ "theme_color": "#ff8c1a",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

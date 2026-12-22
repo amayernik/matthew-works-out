@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Workout tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Workouts">
+<meta name="theme-color" content="#ff8c1a" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#a34100" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf4,#24130a);--ink:light-dark(#3b1703,#fff0e2);--mut:light-dark(#7a5236,#dbb597);--line:light-dark(#f3d9c0,#55331d);--fld:light-dark(#ffeedd,#3b2213);--hero:light-dark(#ff8c1a,#a34100);--hi:light-dark(#3b1703,#fff);--act:light-dark(#b84300,#ff9d47);--on:light-dark(#fff,#3b1703);--sky:light-dark(#ffe0a8,#e07a2c);--sun:light-dark(#fff3c4,#ffd98a);--far:light-dark(#a9bf5a,#4d6130);--g1:light-dark(#8fca5c,#4f7d3a);--g2:light-dark(#74b848,#3d6a30);--wood:light-dark(#a9683a,#8a5530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;line-height:1.05;margin:0}h2{font-size:32px;font-weight:800}h3{font-size:23px;font-weight:700}p{margin:6px 0}
+.wrap{max-width:760px;margin:auto;padding:0 18px}section{padding:28px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}.mut{color:var(--mut);font-size:14px}
+button,.btn{font:600 16px Nunito,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--act);border-radius:8px;background:none;color:var(--act);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.go{background:var(--act);color:var(--on)}button.wide{width:100%;min-height:54px;font-size:18px}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font:500 16px Nunito,system-ui,sans-serif;min-height:44px;width:100%;padding:8px 10px;border:2px solid transparent;border-radius:8px;background:var(--fld);color:var(--ink)}input::placeholder{color:var(--mut);opacity:.8}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}label{font-weight:500}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.grow{flex:1 1 130px!important}
+[aria-pressed=true]{background:var(--act);color:var(--on)}
+nav{position:sticky;top:0;z-index:5;background:var(--hero)}nav div{display:flex;justify-content:space-between;max-width:560px;padding:0 8px}nav a{color:var(--hi);text-decoration:none;font:700 clamp(15px,4.4vw,18px)/1 "Baloo 2",sans-serif;padding:17px clamp(6px,2vw,12px) 13px;border-bottom:4px solid transparent;white-space:nowrap}nav a[aria-current]{border-color:var(--hi)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav aria-label="Pages"><div class="wrap"><a href="#stats">Stats</a><a href="#plan">Plan</a><a href="#strength">Strength Training</a><a href="#cardio">Cardio</a></div></nav>
+<main>
+<div id="v-stats">
+<style>
+#hero{background:var(--hero);color:var(--hi);padding:22px 0 0}#hero h1{font-size:32px;font-weight:800}#hero .top{display:flex;align-items:end;gap:20px;margin-top:8px;flex-wrap:wrap}#total{font-size:118px;font-weight:800;line-height:.82}#hero dl{display:flex;gap:22px;margin:0}#hero dt{font-size:14px}#hero dd{margin:0;font:700 34px/1 "Baloo 2",sans-serif}#field{width:100%;display:block;margin-bottom:-1px;background:linear-gradient(var(--hero),var(--sky) 24%)}#weekline{font-weight:700;margin:0;padding:12px 0}#wk{background:var(--g2);color:light-dark(#1d2f0c,#fff)}
+#field .bob{animation:bob 3.2s ease-in-out infinite}#field .walk{animation:walk 4s ease-in-out both}#field .walk .bob{animation:hop .4s ease-in-out 10}#field .new{animation:walk 1.6s ease-out both}#field .new .bob{animation:hop .4s ease-in-out 4}
+@keyframes bob{0%,80%,100%{transform:none}90%{transform:translateY(-3px)}}@keyframes hop{50%{transform:translateY(-12px)}}@keyframes walk{from{transform:translate(var(--x),var(--y)) scale(var(--k,1))}}
+.prize{padding:16px 0;border-top:1px solid var(--line)}.prize:first-of-type{border:0}.meter{display:flex;gap:5px;margin:10px 0}.meter i{height:16px;flex:1;border-radius:4px;background:var(--fld)}.meter i.on{background:light-dark(#f26a0a,#ff9d47)}.meter.y i.on{background:#f2b01e}.long{height:16px;border-radius:4px;background:var(--fld);margin:10px 0;overflow:hidden}.long i{display:block;height:100%;background:var(--act)}
+#stepbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}#stepbars button{display:flex;flex-direction:column;justify-content:end;height:128px;padding:4px 0;border-color:transparent;color:var(--ink);font-size:13px;gap:4px}#stepbars button[aria-pressed=true]{background:var(--fld);border-color:var(--act)}#stepbars i{width:60%;background:var(--act);border-radius:3px 3px 0 0;min-height:2px}
+.lift{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-top:1px solid var(--line);gap:0 12px}.lift b{font:700 26px/1.1 "Baloo 2",sans-serif}.lift .mut{grid-column:1/-1}
+#hist details{border-top:1px solid var(--line)}#hist summary{padding:12px 0;cursor:pointer;font-weight:500;overflow-wrap:anywhere}#hist .in{padding:0 0 14px;overflow-wrap:anywhere}
+</style>
+<div id="hero"><div class="wrap"><h1>All-time stats</h1><div class="top"><div class="num" id="total">0</div><dl><div><dt>Strength</dt><dd id="nS">0</dd></div><div><dt>Cardio</dt><dd id="nC">0</dd></div><div><dt>Steps</dt><dd id="nT">0</dd></div></dl></div><p>workouts completed</p>
+</div><svg id="field" role="img" aria-label="Field of baby sheep"></svg><div id="wk"><div class="wrap"><p id="weekline"></p></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lamb" overflow="visible"><g fill="#5b3a2a"><rect x="-14" y="-10" width="5.5" height="10" rx="2"/><rect x="-5" y="-9" width="5.5" height="9" rx="2"/><rect x="5" y="-9" width="5.5" height="9" rx="2"/><rect x="12" y="-10" width="5.5" height="10" rx="2"/></g><g fill="var(--w,#fff)"><circle cx="23" cy="-20" r="4.5"/><ellipse cx="1" cy="-19" rx="19" ry="12"/><circle cx="-4" cy="-29" r="8"/><circle cx="7" cy="-29" r="8"/><circle cx="15" cy="-23" r="7.5"/><circle cx="15" cy="-13" r="6"/><circle cx="4" cy="-11" r="7"/><circle cx="-10" cy="-12" r="6"/></g><path d="M-9-10q6 5 12 1q7 4 13-3" fill="none" stroke="#5b3a2a" stroke-opacity=".16" stroke-width="3" stroke-linecap="round"/><path d="M4-25q4-4 7 0q2 4-2 5" fill="none" stroke="#5b3a2a" stroke-opacity=".2" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="-27" cy="-27" rx="6" ry="3.4" transform="rotate(-24 -27 -27)" fill="#e9b08c"/><ellipse cx="-1" cy="-27" rx="6" ry="3.4" transform="rotate(24 -1 -27)" fill="#e9b08c"/><ellipse cx="-14" cy="-26" rx="11.5" ry="10.5" fill="#ffdfc6"/><g fill="var(--w,#fff)"><circle cx="-20" cy="-35" r="4.6"/><circle cx="-14" cy="-37.5" r="5.6"/><circle cx="-8" cy="-35" r="4.6"/></g><g fill="#33190b"><circle cx="-18.5" cy="-26" r="2.3"/><circle cx="-9.5" cy="-26" r="2.3"/></g><g fill="#fff"><circle cx="-17.8" cy="-26.9" r=".85"/><circle cx="-8.8" cy="-26.9" r=".85"/></g><g fill="#ff9c8a" opacity=".75"><ellipse cx="-21.6" cy="-21.8" rx="2.3" ry="1.5"/><ellipse cx="-6.4" cy="-21.8" rx="2.3" ry="1.5"/></g><ellipse cx="-14" cy="-23" rx="1.7" ry="1.1" fill="#d9705f"/><path d="M-16.5-21q1.3 1.6 2.5 0q1.2 1.6 2.5 0" fill="none" stroke="#33190b" stroke-width=".9" stroke-linecap="round"/></symbol></svg>
+<div class="wrap">
+<section><h2>Prizes</h2><div id="prizes"></div>
+<details><summary><b>Add another prize</b></summary><form id="pform" class="row" style="margin-top:10px"><label class="grow">Prize<input id="pname" maxlength="60" required placeholder="Date night"></label><label class="grow">Total workouts to earn it<input id="pn" type="number" inputmode="numeric" min="1" max="9999" required></label><button class="go">Add prize</button></form></details></section>
+<section><h2>Personal bests</h2><div id="bests"></div></section>
+<section><h2>Workout history</h2><div id="hist"></div><button id="csv" style="margin-top:14px">Download a backup copy</button><p class="mut" id="sync" role="status">Saved on this phone.</p></section>
+</div></div>
+
+<div id="v-cardio" hidden>
+<style>#acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:16px 0 8px}#acts button{min-height:72px;font:700 21px/1.1 "Baloo 2",sans-serif;background:var(--fld);border-color:transparent;color:var(--ink)}#acts button:active{background:var(--act);color:var(--on)}.chead{display:flex;align-items:center;gap:14px}.chead svg{width:92px;height:84px;padding:8px;border-radius:14px;background:var(--hero);overflow:visible;flex:none}</style>
+<div class="wrap"><section><div class="chead"><div class="grow"><h2>What cardio did you do?</h2><p class="mut">One tap logs it and adds a baby sheep.</p></div><svg viewBox="-32 -46 62 48" aria-hidden="true"><use href="#lamb"/></svg></div><div id="acts"></div>
+<details><summary><b>Log it for an earlier day</b></summary><label>Date<input id="cdate" type="date"></label></details></section>
+<section><h2>Steps</h2><p class="mut">These fill in from Apple Health once the <a href="setup.html#health" style="color:var(--act)">steps shortcut</a> is set up. You can also tap a day and type them.</p><div id="stepbars"></div><form id="sform" class="row"><label class="grow"><span id="slab">Steps today</span><input id="sn" type="number" inputmode="numeric" min="0" max="200000"></label><button class="go" style="align-self:end">Save steps</button></form></section>
+</div></div>
+
+<div id="v-plan" hidden>
+<style>
+.day{display:grid;grid-template-columns:58px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.day.past{opacity:.55}.day>div:last-child{display:grid;gap:6px;align-content:start}.ev{display:grid;grid-template-columns:78px 1fr;gap:8px;font-size:15px;overflow-wrap:anywhere}.ev span:first-child{color:var(--mut)}button.mine{display:grid;grid-template-columns:auto 1fr auto;gap:10px;text-align:left;background:var(--act);color:var(--on);width:100%;justify-content:stretch}button.mine small{font-size:14px;text-decoration:underline}.slots{display:flex;flex-wrap:wrap;gap:8px}.slots button{flex:1 1 104px;flex-direction:column;padding:6px;line-height:1.2;border-color:var(--line);color:var(--ink)}.slots small{font-size:13px;font-weight:400}.slots .sug{border-color:var(--act);color:var(--act)}.done{color:var(--act);font-weight:700;font-size:14px}#v-plan summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}#ask{background:var(--fld);border-radius:12px;padding:18px;margin-top:14px}#ask button{width:100%;margin-top:10px}
+</style>
+<div class="wrap"><section><h2 id="ptitle">Plan the week</h2><div id="ask"><h3>Connect your Google Calendar</h3><p>See your week here, pick two days, and your workouts go straight on your calendar.</p><button class="go" data-connect>Connect calendar</button></div>
+<div id="week"><p id="psub"></p><div class="row" style="margin:12px 0"><button data-wk="0">This week</button><button data-wk="7">Next week</button></div><div id="days"></div><button id="another" style="width:100%;margin-top:10px">Add another workout</button><p class="mut" id="pstat" role="status"></p></div></section>
+<section><details><summary>Work times and workout length</summary><form id="setf" class="row"><label class="grow">Leaves for work<input type="time" id="leave" required></label><label class="grow">Home from work<input type="time" id="home" required></label><label class="grow">Minutes to get ready<input type="number" id="ready" min="0" max="120" inputmode="numeric" required></label><label class="grow">Workout minutes<input type="number" id="dur" min="10" max="180" inputmode="numeric" required></label><button class="go wide">Save times</button></form></details>
+<details id="cdet"><summary>Calendar connection</summary><p id="cinfo"></p><div class="row"><button id="sunday">Add a Sunday 8 pm planning reminder</button><button data-connect>Change the link</button></div></details></section></div></div>
+
+<div id="v-strength" hidden>
+<style>
+#v-strength{padding-bottom:150px}.set{display:grid;grid-template-columns:minmax(84px,1fr) 132px 86px;gap:8px;align-items:center;padding:6px 0}.set .u{position:relative}.set .u input{padding-right:36px;font-size:20px;font-weight:600}.set .u span{position:absolute;right:10px;top:12px;font-size:14px;color:var(--mut)}.set button{padding:8px 4px}.set.warm{color:var(--mut)}.set label small{display:block;font-weight:400;font-size:13px;color:var(--mut)}#v-strength section h3{margin-bottom:6px}
+#timer{position:fixed;inset:auto 0 0;background:var(--hero);color:var(--hi);z-index:6;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}#timer .wrap{display:flex;align-items:center;gap:10px}#clock{font-size:46px;font-weight:800;min-width:88px;font-variant-numeric:tabular-nums}#tl{flex:1;font-size:14px;line-height:1.25}#timer button{border-color:currentColor;color:inherit;padding:8px 12px}#timer button.go,#timer [aria-pressed=true]{background:#3b1703;border-color:#3b1703;color:#fff}#timer.soon{background:#b81d18;color:#fff}#lens{display:flex;gap:6px}
+@media(max-width:420px){#lens button{padding:8px 7px}#clock{font-size:38px;min-width:70px}}
+</style>
+<div class="wrap"><form id="wform" autocomplete="off"><section><h2 id="wtitle">Strength training</h2><p class="mut" id="whint">Enter the total weight for each set. Everything saves as you type.</p><button type="button" id="uselast" hidden>Fill in last workout's weights</button> <button type="button" id="cancel" hidden>Cancel editing</button></section><div id="sets"></div>
+<section><label>Workout date, if not today<input type="date" id="wdate"></label><p id="werr" class="mut" role="alert"></p><button class="go wide" id="fin">Finish workout</button></section></form></div>
+<div id="timer"><div class="wrap"><div class="num" id="clock" role="timer">1:15</div><div id="tl" aria-live="polite">Rest timer</div><div id="lens"><button data-l="60" aria-label="60 second rest">60</button><button data-l="75" aria-label="75 second rest">75</button><button data-l="90" aria-label="90 second rest">90</button></div><button class="go" id="tgo">Start</button></div></div></div>
+</main>
+
+<style>
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 28px));padding:22px;max-height:92dvh}dialog::backdrop{background:#2b1206cc}#rpes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}#rpes button{padding:4px}
+#party{background:var(--hero);color:var(--hi);width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;margin:0;text-align:center}#party[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#party canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#roll{height:170px;overflow:hidden;font-size:170px;font-weight:800;line-height:170px}#roll div{animation:up 1.3s .5s cubic-bezier(.2,.9,.25,1.08) both}#roll span{display:block;height:170px}@keyframes up{from{transform:none}to{transform:translateY(-170px)}}@media(prefers-reduced-motion:reduce){#roll div{transform:translateY(-170px)}}
+#news p{font-size:20px;font-weight:600;margin:6px 0}#party svg{width:150px;height:120px;overflow:visible}#party svg g{animation:jump .7s ease-in-out infinite}@keyframes jump{50%{transform:translateY(-9px)}}#party button{border-color:#3b1703;background:#3b1703;color:#fff;min-width:180px}#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#3b1703;color:#fff;border:1px solid #b87a4c;padding:8px 14px;border-radius:10px;z-index:9;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 28px)}#toast button{color:#ffb066;border:0}
+</style>
+<dialog id="rate" aria-labelledby="rh"><h2 id="rh">How hard was that?</h2><p class="mut">RPE is effort from 1 (very easy) to 10 (nothing left). Both answers are optional.</p><div id="rpes"></div><label>Comment<textarea id="note" rows="3" maxlength="1000"></textarea></label><div class="row" style="margin-top:14px"><button id="rskip">Skip</button><button class="go grow" id="rsave">Save rating</button></div><button id="rundo" style="border:0;width:100%;margin-top:6px">Tapped by accident? Undo</button></dialog>
+<dialog id="conn" aria-labelledby="ch"><h2 id="ch">Connect your Google Calendar</h2><p>Paste your private tracker link. This also backs up your workouts to your own Google account.</p><form id="connf"><label>Tracker link<input id="clink" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/…/exec" required></label><p id="cerr" role="alert" class="mut"></p><div class="row"><button type="button" id="clater">Not now</button><button class="go grow" id="cgo">Connect</button></div></form><p class="mut">Don’t have a link yet? <a href="setup.html" style="color:var(--act)">See the setup steps</a></p></dialog>
+<dialog id="edit" aria-labelledby="eh"><h2 id="eh">Edit workout</h2><form id="editf" style="display:grid;gap:12px;margin-top:12px"><label>Day<input type="date" id="ed" required></label><label>Start time<input type="time" id="et" required></label><label>Workout<select id="ek"><option>Strength</option><option>Cardio</option></select></label><p id="eerr" role="alert" class="mut" style="margin:0"></p><div class="row"><button type="button" id="erem">Remove</button><button type="button" id="ecan">Cancel</button><button class="go grow" id="esave">Save changes</button></div></form></dialog>
+<dialog id="party" aria-labelledby="pt"><canvas id="conf"></canvas><h2 id="pt">Workout complete</h2><div id="roll" class="num"></div><svg viewBox="-32 -46 62 48" role="img" aria-label="A happy baby sheep"><g><use href="#lamb"/></g></svg><div id="news"></div><button id="pok">Done</button></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=x=>Number(x)||0,fmt=x=>n(x).toLocaleString();
+const pad=x=>String(x).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c,12)},add=(s,k)=>{const d=pd(s);d.setDate(d.getDate()+k);return ymd(d)},today=()=>ymd(new Date()),mon=s=>add(s,-((pd(s).getDay()+6)%7));
+const nice=(s,o={weekday:'short',month:'short',day:'numeric'})=>pd(s).toLocaleDateString('en-US',o),mins=t=>{const[a,b]=String(t).split(':').map(Number);return a*60+b},hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60),clk=t=>{const m=mins(t),h=Math.floor(m/60);return(h%12||12)+':'+pad(m%60)+(h<12?' am':' pm')},mss=s=>Math.floor(s/60)+':'+pad(s%60),newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('wt-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('wt-'+k,JSON.stringify(v))}catch{}}};
+
+/* ---- saving: on this phone first, then to his own Google Sheet ---- */
+const COLS=['workouts','steps','prizes','claims','settings'],S={},cache=ls.get('cache',{});COLS.forEach(c=>S[c]=cache[c]||{});
+let out=ls.get('out',{}),link=ls.get('link',''),busy=false,again=false,retry;
+const status=t=>$('sync').textContent=t;
+async function api(b,to=link){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);
+  try{const r=await fetch(to,{method:'POST',body:JSON.stringify(b),credentials:'omit',signal:c.signal}),j=await r.json();if(!j.ok)throw Object.assign(new Error(j.error||'Google returned an error'),{google:true});return j}finally{clearTimeout(t)}}
+function put(c,id,body){S[c]={...S[c]};if(body)S[c][id]=body;else delete S[c][id];out[c+'/'+id]=body;ls.set('cache',S);ls.set('out',out);draw();sync()}
+async function sync(){
+  if(!link){status('Saved on this phone only. Connect your calendar on the Plan tab to back it up.');return}
+  if(busy){again=true;return}busy=true;clearTimeout(retry);status('Saving…');
+  try{const sent={...out},{data}=await api({op:'sync',changes:sent});for(const k in sent)if(out[k]===sent[k])delete out[k];
+    const all={...data,...out};COLS.forEach(c=>S[c]={});for(const k in all){const i=k.indexOf('/'),c=k.slice(0,i);if(S[c]&&all[k])S[c][k.slice(i+1)]=all[k]}
+    ls.set('out',out);ls.set('cache',S);status('Saved to your Google Sheet.');draw()}
+  catch(e){status(e.google?'Saved on this phone. Google said: '+e.message:'Saved on this phone. It will back up when the connection returns.');retry=setTimeout(sync,60000)}
+  busy=false;if(again){again=false;sync()}}
+addEventListener('online',()=>sync());navigator.storage?.persist?.().catch(()=>{});
+
+/* ---- numbers ---- */
+const LIFTS={bench:'bench press',squat:'squat',goblet:'goblet squat',row:'bent over row'},EX=[['bench','Exercise 1','Bench press'],['squat','Exercise 2','Squat'],['row','Exercise 3','Bent over rows']];
+const all=()=>Object.entries(S.workouts).map(([id,w])=>({...w,id})).sort((a,b)=>String(a.date).localeCompare(b.date)||n(a.at)-n(b.at));
+const keyOf=(w,k)=>k==='squat'?(w.sq==='goblet'?'goblet':'squat'):k;
+const top3=(w,k)=>Math.max(0,...[1,2,3].map(i=>n(w.v?.[k+'-'+i])));
+function series(l,skip){return all().filter(w=>w.kind==='strength'&&w.id!==skip).map(w=>{const k=l==='goblet'?'squat':l;return{d:w.date,x:l==='plank'?n(w.v?.['p3-front']):keyOf(w,k)===l?top3(w,k):0}}).filter(p=>p.x)}
+const best=(l,skip)=>Math.max(0,...series(l,skip).map(p=>p.x));
+const weekCount=m=>all().filter(w=>mon(w.date)===m).length;
+function rewards(){
+  const ws=all(),cnt={};ws.forEach(w=>{const m=mon(w.date);cnt[m]=(cnt[m]||0)+1});
+  const now=mon(today());let rub=0,cloth=0,run=0;
+  for(const m in cnt)if(cnt[m]>=3)rub++;
+  if(ws.length)for(let m=mon(ws[0].date);m<=now;m=add(m,7)){if((cnt[m]||0)>=2){if(++run===4){cloth++;run=0}}else if(m!==now)run=0}
+  const cl=Object.values(S.claims),used=p=>cl.filter(c=>c.prize===p).length;
+  const d=new Date(),wait=(cnt[now]||0)>=3&&!(d.getDay()===0||(d.getDay()===6&&d.getHours()>=17))?1:0;
+  return{rub,rubUsed:used('rub'),wait,cloth,clothUsed:used('cloth'),run,week:cnt[now]||0,total:ws.length,used};
+}
+
+/* ---- stats ---- */
+let sday=today();
+let fkey='',fresh=null;const rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)},wool=i=>['#fff','#fff','#fff4df','#fff','#e8cba8'][Math.floor(rnd(i+50)*5)];
+function drawField(){
+  const el=$('field'),cw=el.clientWidth;if(!cw)return;
+  const ws=all(),now=mon(today()),past=ws.filter(w=>mon(w.date)<now),pen=ws.filter(w=>mon(w.date)>=now),seen=ls.get('seen',null);
+  const key=[Math.round(cw),now,fresh,...ws.map(w=>w.id+w.date)].join();if(key===fkey)return;fkey=key;
+  const s=cw<500?cw/400:1.25,W=cw/s,H=300;el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H*s+'px';
+  el.setAttribute('aria-label',`${past.length} baby sheep in the big pasture and ${pen.length} in this week's pen`);
+  const lamb=(x,y,k,i,cls='',v='')=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})"><g class="${cls}" style="${v}"><g class="bob" style="animation-delay:${(rnd(i)*-3.2).toFixed(2)}s"><use href="#lamb" style="--w:${wool(i)}"/></g></g></g>`;
+  const shadow=(x,y,k)=>`<ellipse cx="${x}" cy="${y}" rx="${20*k}" ry="${4*k}" fill="#1d3a0c" opacity=".18"/>`;
+  // this week's pen
+  const pw=Math.min(W-24,440),px=(W-pw)/2,slots=Math.max(3,Math.min(pen.length,8)),gap=pw/slots,pk=Math.min(1.4,gap/62),spot=j=>[px+gap*(j%slots+.5)+3,268+(j%2?5:-4)];
+  // big pasture: lambs shrink a little as the flock grows
+  const show=past.slice(-240),N=show.length,aw=W-40,ah=78,cols=Math.max(1,Math.min(N,Math.ceil(Math.sqrt(N*aw/ah/1.15)))),rows=Math.ceil(N/cols),cx=aw/Math.max(cols,4),k2=Math.min(.95,cx/54,rows>1?ah/rows/26:1);
+  const place=j=>{const q=Math.floor(j/cols),inRow=q===rows-1?N-q*cols:cols;return[W/2+((j%cols)-(inRow-1)/2)*cx+(rnd(j)-.5)*cx*.22,rows>1?98+(q+.5)*ah/rows+(rnd(j+9)-.5)*6:142+(rnd(j+9)-.5)*20]};
+  const byWeek={};let moved=0;const big=show.map((w,j)=>{const[x,y]=place(j),m=mon(w.date);let c='',v='';if(seen&&seen<now&&m>=seen){const o=byWeek[m]=(byWeek[m]??-1)+1,[a,b]=spot(o);c='walk';v=`--x:${((a-x)/k2).toFixed(1)}px;--y:${((b-y)/k2).toFixed(1)}px;--k:${(pk/k2).toFixed(2)};animation-delay:${.6+o*.35}s`;moved++}return[y,shadow(x,y,k2)+lamb(x,y,k2,j+past.length-N,c,v)]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('');
+  if(!seen)ls.set('seen',now);else if(seen<now&&moved)setTimeout(()=>ls.set('seen',now),4500);else if(seen<now)setTimeout(()=>{if(!all().some(w=>mon(w.date)>=seen&&mon(w.date)<now))ls.set('seen',now)},15000);
+  const fence=(y,gate)=>{let o='';const a=px-4,b=px+pw+4,g=gate?b-78:b;for(const h of[-19,-9])o+=`<rect x="${a}" y="${y+h}" width="${g-a}" height="5" rx="2.5" fill="var(--wood)"/>`;for(let x=a;x<=g+1;x+=(g-a)/Math.round((g-a)/42))o+=`<path d="M${x-3.5} ${y}v-23q3.5-6 7 0v23z" fill="var(--wood)"/>`;if(gate)o+=`<path d="M${b-3.5} ${y}v-23q3.5-6 7 0v23z" fill="var(--wood)"/>`;return o};
+  const sign=(x,y,t)=>{const w=t.length*7.4+20;return`<rect x="${x+w/2-3}" y="${y}" width="6" height="36" fill="var(--wood)"/><rect x="${x}" y="${y-8}" width="${w}" height="25" rx="6" fill="#fff1dc" stroke="var(--wood)" stroke-width="2.5"/><text x="${x+w/2}" y="${y+9.5}" text-anchor="middle" font-size="14" font-weight="700" font-family="'Baloo 2',sans-serif" fill="#3b1703">${t}</text>`};
+  let fl='';for(let i=0;i<W/14;i++){const x=rnd(i+200)*W,y=i%3?192+rnd(i+300)*104:88+rnd(i+300)*76;fl+=i%2?`<g fill="${['#fff','#ffb04d','#ffd84d'][i%3]}"><circle cx="${x-2}" cy="${y}" r="1.7"/><circle cx="${x+2}" cy="${y}" r="1.7"/><circle cx="${x}" cy="${y-2}" r="1.7"/><circle cx="${x}" cy="${y+2}" r="1.7"/></g>`:`<path d="M${x-3} ${y}l1.5-5M${x} ${y}v-7M${x+3} ${y}l-1.5-5" stroke="#2f5c1a" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/>`}
+  el.innerHTML=`<circle cx="${W*.8}" cy="46" r="25" fill="var(--sun)"/><g fill="#fff" opacity=".75"><circle cx="${W*.52}" cy="34" r="8"/><circle cx="${W*.52+11}" cy="29" r="11"/><circle cx="${W*.52+24}" cy="34" r="8"/><rect x="${W*.52-6}" y="33" width="36" height="9" rx="4.5"/></g>
+<path d="M0 78Q${W*.2} 40 ${W*.45} 70T${W} 60V120H0z" fill="var(--far)"/><path d="M0 88Q${W*.3} 66 ${W*.6} 80T${W} 78V200H0z" fill="var(--g1)"/><path d="M0 190Q${W*.35} 172 ${W*.7} 184T${W} 180V${H}H0z" fill="var(--g2)"/><path d="M${px+pw-70} 222C${px+pw-66} 196 ${px+pw-14} 200 ${px+pw-34} 182S${px+pw-74} 172 ${px+pw-62} 160C${px+pw-56} 172 ${px+pw-14} 170 ${px+pw-10} 184S${px+pw-10} 204 ${px+pw} 222z" fill="#e8c48a" opacity=".6"/>${fl}${sign(14,62,`Big pasture: ${past.length}`)}
+${fence(220,true)}${sign(px+8,184,'This week')}${Array.from({length:slots},(_,j)=>pen[j]?'':`<g transform="translate(${spot(j)}) scale(${pk})" opacity=".28"><use href="#lamb" style="--w:#fff;filter:brightness(0) invert(1)"/></g>`).join('')}
+${big}${pen.slice(0,8).map((w,j)=>{const[x,y]=spot(j),f=w.id===fresh;return shadow(x,y,pk)+lamb(x,y,pk,j+past.length,f?'new':'',f?`--x:${(W-x+50)/pk}px;--y:0px`:'')}).join('')}`;
+}
+new ResizeObserver(()=>drawField()).observe($('field'));
+const prizeRow=(t,sub,m,id,avail,verb)=>`<div class="prize"><div class="row"><h3 class="grow">${t}</h3>${avail>0?`<button class="go" data-claim="${esc(id)}">${verb}</button>`:''}</div>${m}<div class="mut">${sub}</div></div>`;
+const seg=(k,of,c='')=>`<div class="meter ${c}" role="img" aria-label="${k} of ${of}">${Array.from({length:of},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>`;
+function drawStats(){
+  const ws=all(),r=rewards(),k=r.week;
+  $('total').textContent=ws.length;$('nS').textContent=ws.filter(w=>w.kind==='strength').length;$('nC').textContent=ws.filter(w=>w.kind==='cardio').length;$('nT').textContent=fmt(Object.values(S.steps).reduce((a,s)=>a+n(s.n),0));
+  drawField();
+  $('weekline').textContent=k===0?'Each workout adds a baby sheep. Three this week earns extra rubbies.':k<3?`${k} baby sheep this week. ${3-k} more for extra rubbies.`:`${k} baby sheep this week. Extra rubbies earned!`;
+  const ready=r.rub-r.rubUsed-r.wait,ca=r.cloth-r.clothUsed;
+  $('prizes').innerHTML=prizeRow(`Extra rubbies: ${Math.max(0,ready)} ready`,`${Math.min(k,3)} of 3 workouts this week. ${r.wait?'This week’s is earned and ready Saturday night. ':'Granted Saturday or Sunday night. '}${r.rub} earned in all, ${r.rubUsed} enjoyed.`,seg(Math.min(k,3),3),'rub',ready,'Use one')
+   +prizeRow('New workout clothing item',`${r.run} of 4 weeks in a row with 2 or more workouts. ${ca>0?`${ca} ready to pick out.`:r.cloth?`${r.cloth} earned so far.`:''}`,seg(r.run,4,'y'),'cloth',ca,'Got it')
+   +Object.entries(S.prizes).sort((a,b)=>n(a[1].n)-n(b[1].n)).map(([id,p])=>{const got=r.used(id),t=n(p.n)||1,hit=r.total>=t;return prizeRow(esc(p.name),`${Math.min(r.total,t)} of ${t} workouts.${got?' Prize received.':hit?' Earned!':''} <button data-delp="${esc(id)}" style="border:0;padding:4px 8px;font-size:14px">Remove</button>`,`<div class="long"><i style="width:${Math.min(100,r.total/t*100)}%"></i></div>`,id,hit&&!got?1:0,'Got it')}).join('');
+  const m=mon(today()),ds=Array.from({length:7},(_,i)=>add(today(),i-6)),mx=Math.max(1,...ds.map(d=>n(S.steps[d]?.n)));if(!ds.includes(sday))sday=today();
+  $('stepbars').innerHTML=ds.map(d=>{const v=n(S.steps[d]?.n);return`<button type="button" data-sd="${d}" aria-pressed="${d===sday}" aria-label="${nice(d)}, ${fmt(v)} steps"><span>${v?(v>=1000?(v/1000).toFixed(1)+'k':v):''}</span><i style="height:${v/mx*66}px"></i><span>${nice(d,{weekday:'short'})}</span></button>`}).join('');
+  $('slab').textContent=sday===today()?'Steps today':'Steps on '+nice(sday);if(document.activeElement!==$('sn'))$('sn').value=S.steps[sday]?.n??'';
+  $('bests').innerHTML=[...Object.keys(LIFTS),'plank'].map(l=>{const s=series(l);if(!s.length)return'';const b=best(l),f=s[0].x,u=x=>l==='plank'?mss(x):x+' lb',nm=l==='plank'?'Plank until failure':LIFTS[l][0].toUpperCase()+LIFTS[l].slice(1);return`<div class="lift"><span>${nm}</span><b>${u(b)}</b><span class="mut">${b>f?`Up ${Math.round((b-f)/f*100)}% from ${u(f)} on ${nice(s[0].d)}`:'Starting point set '+nice(s[0].d)}</span></div>`}).join('')||'<p class="mut">Bests appear here after the first strength workout.</p>';
+  const open=new Set([...document.querySelectorAll('#hist details[open]')].map(e=>e.dataset.id));
+  $('hist').innerHTML=ws.map((w,i)=>({w,i:i+1})).reverse().map(({w,i})=>{const v=w.v||{},ln=[];
+    if(w.kind==='strength'){if(v.jacks)ln.push(`Jumping jacks: ${n(v.jacks)}`);for(const[x,,nm]of EX){const a=[1,2,3].map(j=>v[x+'-'+j]).filter(Boolean).map(n);if(a.length||v[x+'-0'])ln.push(`${x==='squat'&&w.sq==='goblet'?'Goblet squat':nm}: ${a.join(', ')||'no working sets'} lb${v[x+'-0']?` (warmup ${n(v[x+'-0'])})`:''}`)}
+      const p=[['p1-front','plank 1'],['p1-side','side plank'],['p2-front','plank 2'],['p2-side','other side'],['p3-front','until failure']].filter(q=>v[q[0]]).map(q=>`${q[1]} ${mss(n(v[q[0]]))}`);if(p.length)ln.push('Planks: '+p.join(', '))}
+    return`<details data-id="${esc(w.id)}" ${open.has(w.id)?'open':''}><summary>No. ${i}, ${nice(w.date)}: ${w.kind==='strength'?'Strength':esc(w.type)+(w.mins?', '+n(w.mins)+' min':'')}${w.rpe?`, RPE ${n(w.rpe)}`:''}</summary><div class="in">${ln.map(x=>`<div>${x}</div>`).join('')}${w.note?`<p>“${esc(w.note)}”</p>`:''}<div class="row" style="margin-top:8px">${w.kind==='strength'?`<button data-edit="${esc(w.id)}">Edit</button>`:''}<button data-del="${esc(w.id)}">Delete</button></div></div></details>`}).join('')||'<p class="mut">No workouts yet. The first one goes here.</p>';
+}
+
+/* ---- plan: a simple view of his Google Calendar ---- */
+const now0=new Date();let wk=now0.getDay()===0&&now0.getHours()>=15?7:0,evs=ls.get('evs',{}),more=false,adding='',lost='',editing=null;const GOAL=2;
+const cfg=()=>({leave:'08:40',home:'18:00',ready:10,dur:45,...S.settings.main}),curM=()=>add(mon(today()),wk),at=(d,m)=>{const x=pd(d);x.setHours(0,m,0,0);return x.getTime()},dOf=ms=>ymd(new Date(ms)),mOf=ms=>{const x=new Date(ms);return x.getHours()*60+x.getMinutes()};
+const onDay=d=>(evs[curM()]||[]).filter(e=>e.a?e.a<=d&&d<e.b:e.s<at(add(d,1),0)&&e.e>at(d,0));
+async function load(){const m=curM();if(!link)return;lost='Checking your calendar…';drawPlan();
+  try{const j=await api({op:'events',from:at(m,0),to:at(add(m,7),0)});evs={[m]:j.events,...Object.fromEntries(Object.entries(evs).filter(([k])=>k!==m&&k>=add(mon(today()),-7)))};ls.set('evs',evs);lost=''}
+  catch(e){lost=e.google?'Google said: '+e.message:'Can’t reach your calendar right now. This may be out of date.'}drawPlan()}
+// first opening of the needed length between lo and hi, stepping around events
+function free(d,lo,hi){const c=cfg(),D=n(c.dur),busyT=onDay(d).filter(e=>!e.a).map(e=>[(e.s-at(d,0))/6e4,(e.e-at(d,0))/6e4]).sort((a,b)=>a[0]-b[0]);let t=lo;if(d===today())t=Math.max(t,mOf(Date.now())+10);
+  for(const[a,b]of busyT)if(a<t+D&&b>t)t=b+n(c.ready);t=Math.ceil(t/5)*5;return t+D<=hi?t:null}
+function slots(d){if(d<today())return[];const c=cfg(),r=n(c.ready),out=mins(c.leave)-r;return([0,6].includes(pd(d).getDay())?[['Morning',540,750],['Afternoon',750,1020],['Evening',1020,1290]]:[['Before work',Math.max(0,out-n(c.dur)),out],['After work',mins(c.home)+r,1320]]).map(([k,a,b])=>({k,t:free(d,a,b)})).filter(x=>x.t!==null)}
+function suggest(ds,picked){const need=GOAL-picked.length,c=ds.map((d,i)=>{const s=slots(d),x=s.find(q=>q.k==='After work')||s[0];return x&&!picked.includes(d)?{d,i,k:x.k,cost:onDay(d).filter(e=>!e.a&&mOf(e.e)>1020).length*2+([0,6].includes(pd(d).getDay())?1:0)}:null}).filter(Boolean);
+  if(need<1)return{};const pi=picked.map(d=>ds.indexOf(d));let bs=-1e9,b=[];const sc=a=>{const I=[...pi,...a.map(x=>x.i)].sort((p,q)=>p-q);let v=-a.reduce((q,x)=>q+x.cost,0);I.forEach((x,j)=>{if(j)v+=Math.min(3,x-I[j-1])*3});return v};
+  (need===1||c.length<2?c.map(x=>[x]):c.flatMap((x,i)=>c.slice(i+1).map(y=>[x,y]))).forEach(a=>{const v=sc(a);if(v>bs){bs=v;b=a}});return Object.fromEntries(b.map(x=>[x.d,x.k]))}
+function drawPlan(){
+  $('ask').hidden=!!link;$('week').hidden=$('cdet').hidden=!link;const c=cfg();if(!$('setf').contains(document.activeElement))for(const k of['leave','home','ready','dur'])$(k).value=c[k];
+  $('cinfo').textContent='Connected to '+ls.get('cname','Google Calendar')+'.';if(!link)return;
+  const m=curM(),ds=Array.from({length:7},(_,i)=>add(m,i)),known=!!evs[m],mine=(evs[m]||[]).filter(e=>e.w),picked=[...new Set(mine.map(e=>dOf(e.s)))],sg=known?suggest(ds,picked):{},open=known&&(picked.length<GOAL||more);
+  document.querySelectorAll('[data-wk]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.wk===wk));
+  $('ptitle').textContent=nice(m,{month:'short',day:'numeric'})+' to '+nice(ds[6],{month:'short',day:'numeric'});
+  $('psub').textContent=!known?'':picked.length>=GOAL?`${picked.length} workout days are on your calendar. Tap one to move it.`:!Object.keys(sg).length?'No open times left this week. Try next week.':picked.length?'One day set. Pick one more.':'Pick two days and a rough time for each. Outlined in orange are good fits.';
+  $('pstat').textContent=lost;$('another').hidden=!known||picked.length<GOAL||more;
+  $('days').innerHTML=ds.map(d=>{const did=all().filter(w=>w.date===d).length,E=onDay(d);
+    const rows=E.map(e=>e.w?`<button class="mine" data-ev="${esc(e.id)}"><span>${clk(hm(mOf(e.s)))}</span><span>${esc(e.t)}</span><small>Edit</small></button>`:`<div class="ev"><span>${e.a?'All day':dOf(e.s)<d?'Until '+clk(hm(mOf(e.e))):clk(hm(mOf(e.s)))}</span><span>${esc(e.t||'Busy')}</span></div>`).join('');
+    const ch=open&&!E.some(e=>e.w)?slots(d).map(x=>`<button data-d="${d}" data-t="${x.t}" class="${sg[d]===x.k?'sug':''}" ${adding?'disabled':''}>${adding===d+x.t?'Adding…':x.k}<small>about ${clk(hm(x.t))}</small></button>`).join(''):'';
+    return`<div class="day ${d<today()?'past':''}"><div><h3>${nice(d,{weekday:'short'})}</h3><span class="mut">${nice(d,{month:'short',day:'numeric'})}</span>${did?'<div class="done">Done</div>':''}</div><div>${rows||(known&&!ch?'<span class="mut">Nothing planned</span>':'')}${ch?`<div class="slots">${ch}</div>`:''}</div></div>`}).join('');
+}
+const explain=e=>e.google?'Google said: '+e.message:'That didn’t go through. Check the connection and try again.';
+const setEv=(m,f)=>{evs={...evs,[m]:f(evs[m]||[]).sort((a,b)=>a.s-b.s)};ls.set('evs',evs)};
+$('v-plan').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+  if('connect'in q)ask();
+  else if(q.wk){wk=+q.wk;more=false;load()}
+  else if(b.id==='another'){more=true;drawPlan()}
+  else if(q.d&&!adding){const m=curM(),s=at(q.d,+q.t);adding=q.d+q.t;drawPlan();try{const j=await api({op:'save',title:'Strength workout',start:s,end:s+n(cfg().dur)*6e4});setEv(m,a=>[...a,j.event]);more=false;toast('Added to your calendar with reminders')}catch(x){toast(explain(x));load()}adding='';drawPlan()}
+  else if(q.ev){editing=(evs[curM()]||[]).find(x=>x.id===q.ev);if(!editing)return;$('ed').value=dOf(editing.s);$('et').value=hm(mOf(editing.s));$('ek').value=/cardio/i.test(editing.t)?'Cardio':'Strength';$('eerr').textContent='';$('edit').showModal()}
+  else if(b.id==='sunday'){b.disabled=true;try{await api({op:'sunday',start:at(add(mon(today()),6),1200)});toast('Sunday reminder is on your calendar')}catch(x){toast(explain(x))}b.disabled=false}
+});
+const lockE=x=>['esave','erem'].forEach(i=>$(i).disabled=x);
+$('ecan').onclick=()=>$('edit').close();
+$('editf').onsubmit=async e=>{e.preventDefault();const s=at($('ed').value,mins($('et').value)),m=curM(),old=editing;lockE(true);$('eerr').textContent='Moving it on your calendar…';try{await api({op:'save',id:old.id,title:$('ek').value+' workout',start:s,end:s+Math.max(6e5,old.e-old.s)});$('edit').close();toast('Calendar updated');const nm=mon(dOf(s));if(nm!==m){setEv(m,a=>a.filter(x=>x.id!==old.id));toast('Moved to '+nice(dOf(s)))}load()}catch(x){$('eerr').textContent=explain(x)}lockE(false)};
+$('erem').onclick=async()=>{const m=curM(),id=editing.id;lockE(true);$('eerr').textContent='Removing it from your calendar…';try{await api({op:'remove',id});setEv(m,a=>a.filter(x=>x.id!==id));$('edit').close();toast('Removed from your calendar');drawPlan()}catch(x){$('eerr').textContent=explain(x)}lockE(false)};
+$('setf').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();put('settings','main',{leave:$('leave').value,home:$('home').value,ready:+$('ready').value,dur:+$('dur').value});toast('Times saved')};
+/* connect */
+function ask(){$('cerr').textContent='';$('clink').value='';$('conn').showModal()}
+$('clater').onclick=()=>$('conn').close();
+$('connf').onsubmit=async e=>{e.preventDefault();const u=$('clink').value.trim();if(!/^https:\/\/script\.google\.com\/[\w./-]+\/exec$/.test(u)){$('cerr').textContent='That isn’t the tracker link. It starts with https://script.google.com and ends in /exec.';return}
+  $('cgo').disabled=true;$('cerr').textContent='Connecting…';
+  try{const j=await api({op:'ping'},u);link=u;ls.set('link',u);ls.set('cname',j.name);evs={};COLS.forEach(c=>{for(const id in S[c])out[c+'/'+id]??=S[c][id]});ls.set('out',out);$('conn').close();toast('Connected');location.hash='plan';sync();load()}
+  catch(x){$('cerr').textContent=x.google?explain(x):'No answer from that link. Check that “Who has access” is set to Anyone, then try again.'}$('cgo').disabled=false};
+
+/* ---- strength form ---- */
+let draft=ls.get('draft',null)||{sq:'squat',v:{}};
+const F=(id,lab,unit,btn,cls='')=>`<div class="set ${cls}"><label for="${id}">${lab}<small id="h-${id}"></small></label><div class="u"><input id="${id}" data-f type="number" inputmode="${unit==='lb'?'decimal':'numeric'}" step="any" min="0" max="2000"><span>${unit}</span></div>${btn}</div>`;
+const big=l=>`<button type="button" data-rest="${l}" style="width:100%;margin:6px 0 16px">Rest ${l}</button>`,rest=l=>`<button type="button" data-rest="${l}">Rest</button>`,hold=(id,s)=>`<button type="button" data-hold="${id}" data-sec="${s}">${s?'Start':'Start'}</button>`;
+$('sets').innerHTML=`<section><h3>Warmup</h3>${F('jacks','20 jumping jacks','reps',rest('after jumping jacks'))}</section>`+EX.map(([k,e,nm])=>`<section><h3>${e}: ${k==='squat'?'choose a squat':nm.toLowerCase()}</h3>${k==='squat'?'<div class="row" style="margin-bottom:6px"><button type="button" data-sq="squat">Squat</button><button type="button" data-sq="goblet">Goblet squat</button></div>':''}${F(k+'-0','Warmup','lb',rest('after warmup'),'warm')}${[1,2,3].map(i=>F(k+'-'+i,'Set '+i,'lb',rest(i<3?`before set ${i+1}`:'before the next exercise'))).join('')}</section>`).join('')
+ +`<section><h3>Exercise 4: planks</h3><p class="mut">Start runs the timer and fills in the time held.</p>${F('p1-front','Set 1: plank, 1 min','sec',hold('p1-front',60))}${F('p1-side','Side plank, 30 sec','sec',hold('p1-side',30))}${big('before plank set 2')}${F('p2-front','Set 2: plank, 1 min','sec',hold('p2-front',60))}${F('p2-side','Other side, 30 sec','sec',hold('p2-side',30))}${big('before plank set 3')}${F('p3-front','Set 3: plank until failure','sec',hold('p3-front',0))}</section>`;
+const fields=[...document.querySelectorAll('[data-f]')],keep=()=>ls.set('draft',draft);
+function fill(){fields.forEach(f=>f.value=draft.v[f.id]??'');$('wdate').value=draft.date||'';drawForm()}
+const lastFor=k=>all().reverse().find(w=>w.kind==='strength'&&w.id!==draft.id&&(k!=='squat'||(w.sq||'squat')===draft.sq)&&top3(w,k));
+function drawForm(){
+  document.querySelectorAll('[data-sq]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sq===draft.sq));let any=false;
+  for(const[k]of EX){const w=lastFor(k),b=n(draft.v[k+'-1'])||(w?top3(w,k):0);$('h-'+k+'-0').textContent=b?`about ${Math.round(b/2/5)*5} lb`:'about 50%';for(const i of[1,2,3]){const x=w&&n(w.v[k+'-'+i]);if(x)any=true;$('h-'+k+'-'+i).textContent=x?`last ${x} lb`:''}}
+  const p=best('plank',draft.id);$('h-p3-front').textContent=p?`best ${mss(p)}`:'';
+  $('uselast').hidden=!any||!!draft.id;$('cancel').hidden=!draft.id;$('wtitle').textContent=draft.id?'Edit workout':'Strength training';$('fin').textContent=draft.id?'Save changes':'Finish workout';
+}
+$('wform').addEventListener('input',e=>{const t=e.target;$('werr').textContent='';if(t.id==='wdate')draft.date=t.value;else if(t.value==='')delete draft.v[t.id];else draft.v[t.id]=+t.value;keep();drawForm()});
+$('wform').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();fields[fields.indexOf(e.target)+1]?.focus()}});
+$('wform').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+  if(q.sq){draft.sq=q.sq;keep();drawForm()}
+  if(q.rest)start(len,'Rest '+q.rest);if(q.hold)start(+q.sec,q.sec==='0'?'Plank until failure':/side/.test(q.hold)?'Side plank':'Plank',q.hold);
+  if(b.id==='uselast'){for(const[k]of EX){const w=lastFor(k);if(w)for(const i of[0,1,2,3])if(w.v[k+'-'+i]&&!draft.v[k+'-'+i])draft.v[k+'-'+i]=w.v[k+'-'+i]}keep();fill()}
+  if(b.id==='cancel'){reset();location.hash='stats'}});
+const reset=()=>{draft={sq:draft.sq,v:{}};keep();fill()};
+$('wform').onsubmit=e=>{e.preventDefault();
+  if(!Object.values(draft.v).some(x=>x>0)){$('werr').textContent='Enter at least one set before finishing.';return}
+  if(draft.date>today()){$('werr').textContent='That date is in the future. Pick today or earlier.';return}
+  if(T)stop(false);
+  if(draft.id){const id=draft.id;put('workouts',id,{...(S.workouts[id]||draft.orig),sq:draft.sq,v:draft.v,date:draft.date||today()});reset();toast('Workout updated');location.hash='stats';return}
+  const w={kind:'strength',at:Date.now(),date:draft.date||today(),sq:draft.sq,v:{...draft.v}},pr=[];
+  for(const l of['bench',draft.sq==='goblet'?'goblet':'squat','row']){const b=best(l),x=top3(w,l==='goblet'?'squat':l);if(b&&x>b)pr.push(`New best: ${pct(x,b)} increase in ${LIFTS[l]} to ${x} lb`)}
+  const b=best('plank'),x=n(w.v['p3-front']);if(b&&x>b)pr.push(`New best: ${pct(x,b)} longer plank at ${mss(x)}`);
+  reset();complete(w,pr)};
+const pct=(x,b)=>{const p=(x-b)/b*100;return(p<1?p.toFixed(1):Math.round(p))+'%'};
+
+/* ---- timer ---- */
+let len=ls.get('len',75),T=null,ac=null,lock=null;
+const ding=()=>{try{const t=ac.currentTime;[880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.16);g.gain.exponentialRampToValueAtTime(.16,t+i*.16+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.16+.9);o.connect(g).connect(ac.destination);o.start(t+i*.16);o.stop(t+i*.16+1)})}catch{}};
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.volume=.8;speechSynthesis.speak(u)}catch{}};
+function idle(){$('timer').className='';$('clock').textContent=mss(len);$('lens').hidden=false;$('tgo').textContent='Start';document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===len))}
+function start(sec,label,field){
+  if(T)stop(false);try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}
+  navigator.wakeLock?.request('screen').then(l=>{if(T)lock=l;else l.release()}).catch(()=>{});
+  T={sec,label,field,t0:Date.now(),soon:sec<=15};$('tl').textContent=label;$('lens').hidden=true;$('tgo').textContent='Stop';T.iv=setInterval(tick,200);tick()}
+function tick(){if(!T)return;const el=(Date.now()-T.t0)/1000;if(!T.sec){$('clock').textContent=mss(Math.floor(el));return}
+  const l=Math.ceil(T.sec-el);$('clock').textContent=mss(Math.max(0,l));
+  if(l<=15&&!T.soon){T.soon=true;$('timer').className='soon';$('tl').textContent='15 seconds left';if(l>12)say('15 seconds left')}
+  if(l<=0)stop(true)}
+function stop(done){const t=T;if(!t)return;clearInterval(t.iv);T=null;lock?.release?.();lock=null;const el=done?t.sec:Math.round((Date.now()-t.t0)/1000);
+  if(t.field&&el>0){draft.v[t.field]=el;$(t.field).value=el;keep();drawForm()}
+  idle();$('tl').textContent=done?(t.field?(/side/.test(t.field)?'Side plank done. Tap Start to rest.':'Done. Time saved.'):'Rest is over'):t.field?`Held ${mss(el)}`:'Rest timer';if(done)ding()}
+document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden){draw();if(!T)sync();if(!$('v-plan').hidden&&!$('edit').open)load()}});
+$('tgo').onclick=()=>T?stop(false):start(len,'Rest');$('lens').onclick=e=>{const l=+e.target.dataset.l;if(l){len=l;ls.set('len',l);idle()}};
+
+/* ---- finish, rate, celebrate ---- */
+let cur=null,pend=null;
+$('rpes').innerHTML=Array.from({length:10},(_,i)=>`<button data-r="${i+1}" aria-pressed="false">${i+1}</button>`).join('');
+const setR=r=>{if(cur)cur.r=r;document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r))};
+$('rpes').onclick=e=>{const r=+e.target.dataset.r;if(r)setR(cur.r===r?null:r)};
+function complete(w,news){const a=rewards(),id=newId();put('workouts',id,w);const b=rewards();
+  if(b.rub>a.rub)news.push('Extra rubbies earned this weekend!');if(b.cloth>a.cloth)news.push('New workout clothing item earned!');
+  for(const p of Object.values(S.prizes))if(a.total<n(p.n)&&b.total>=n(p.n))news.push('Prize earned: '+p.name);
+  cur={id,news,N:b.total,r:null};setR(null);$('note').value='';$('rundo').hidden=w.kind!=='cardio';$('rh').textContent=w.kind==='cardio'?w.type+' done! How hard was it?':'How hard was that?';$('rate').showModal()}
+function rated(saveIt){if(!cur)return;const c=cur;cur=null;const note=$('note').value.trim();$('rate').close();if(saveIt&&(c.r||note)&&S.workouts[c.id])put('workouts',c.id,{...S.workouts[c.id],rpe:c.r,note});party(c)}
+$('rundo').onclick=()=>{const id=cur.id;cur=null;$('rate').close();put('workouts',id,null)};$('rsave').onclick=()=>rated(true);$('rskip').onclick=()=>rated(false);$('rate').oncancel=e=>{e.preventDefault();rated(true)};
+function party(c){pend=c.id;$('roll').innerHTML=`<div><span aria-hidden="true">${c.N-1}</span><span>${c.N}</span></div>`;$('roll').style.fontSize=c.N>999?'110px':'';$('pt').textContent='Workout complete! That’s number';$('news').replaceChildren(...c.news.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));$('party').showModal();confetti();location.hash='stats'}
+$('pok').onclick=()=>$('party').close();$('party').onclose=()=>{fresh=pend;pend=null;drawField()};
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('conf'),x=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,col=['#e8401c','#ffd84d','#fff','#7cc24a'],P=Array.from({length:150},(_,i)=>({x:Math.random()*W,y:-Math.random()*H*.9,v:2.4+Math.random()*3.4,s:6+Math.random()*8,a:Math.random()*6,w:Math.random()*.2-.1,c:col[i%4]})),t0=performance.now();
+  const f=t=>{x.clearRect(0,0,W,H);if(t-t0>5500||!$('party').open)return;for(const p of P){p.y+=p.v;p.x+=Math.sin(p.a)*1.1;p.a+=p.w+.02;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* ---- stats actions ---- */
+let tt;function toast(m,undo){clearTimeout(tt);const t=$('toast');t.replaceChildren(document.createTextNode(m));if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,undo?8000:3500)}
+$('v-cardio').addEventListener('click',e=>{const b=e.target.closest('[data-sd]');if(b){sday=b.dataset.sd;$('sn').blur();drawStats()}});
+$('v-stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+  if(q.claim){const id=newId();put('claims',id,{prize:q.claim,at:Date.now()});toast(q.claim==='rub'?'Enjoy the extra rubbies':'Prize received',()=>put('claims',id,null))}
+  if(q.delp){const o=S.prizes[q.delp];put('prizes',q.delp,null);toast('Prize removed',()=>put('prizes',q.delp,o))}
+  if(q.del){const o=S.workouts[q.del];put('workouts',q.del,null);toast('Workout deleted',()=>put('workouts',q.del,o))}
+  if(q.edit){const w=S.workouts[q.edit],was=draft;if(!was.id&&Object.keys(was.v).length){toast('Finish or clear the workout in progress first.');location.hash='strength';return}draft={id:q.edit,orig:w,sq:w.sq||'squat',date:w.date,v:{...w.v}};keep();fill();location.hash='strength'}});
+$('sform').onsubmit=e=>{e.preventDefault();const v=$('sn').value;$('sn').blur();put('steps',sday,v===''?null:{n:Math.round(+v)});toast('Steps saved')};
+$('pform').onsubmit=e=>{e.preventDefault();const p={name:$('pname').value.trim(),n:Math.round(+$('pn').value)};if(!p.name)return;document.activeElement?.blur();put('prizes',newId(),p);e.target.reset();toast('Prize added')};
+$('acts').innerHTML=['Pickleball','Golf','Typti','Run','Walk','Bike','Swim','Row','Elliptical','Sports','Other'].map(a=>`<button data-act="${a}">${a}</button>`).join('');
+$('acts').onclick=e=>{const a=e.target.closest('button')?.dataset.act;if(!a)return;const d=$('cdate').value||today();if(d>today()){toast('Pick today or an earlier date.');return}$('cdate').value='';complete({kind:'cardio',at:Date.now(),date:d,type:a},[])};
+$('csv').onclick=()=>{const k=fields.map(f=>f.id),q=x=>{let s=String(x??'');if(/^[=+@-]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},r=[['date','kind','activity','minutes','squat type',...k,'rpe','comment'],...all().map(w=>[w.date,w.kind,w.type,w.mins,w.sq,...k.map(i=>w.v?.[i]),w.rpe,w.note])];r.push([],['date','steps'],...Object.entries(S.steps).sort().map(([d,s])=>[d,s.n]));saveFile(r.map(a=>a.map(q).join(',')).join('\n'))};
+
+async function saveFile(t){const f=new File([t],'workout-backup.csv',{type:'text/csv'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+/* ---- pages ---- */
+function draw(){drawPlan();drawStats();drawForm()}
+function route(){const v=['stats','plan','strength','cardio'].includes(location.hash.slice(1))?location.hash.slice(1):'stats';for(const x of['stats','plan','strength','cardio'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);drawField();if(v==='plan')load()}
+addEventListener('hashchange',route);
+fill();draw();idle();route();sync();
+if(!link&&ls.get('asked','')!==today()){ls.set('asked',today());ask()}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
